@@ -1,0 +1,365 @@
+{% extends "layout.html" %}
+
+{% block title %}SkillSwap - Login/Register{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #4361ee;
+        --primary-dark: #3a0ca3;
+        --secondary: #4cc9f0;
+        --light: #f8f9fa;
+    }
+    
+    .auth-container {
+        max-width: 420px;
+        margin: 40px auto;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        overflow: hidden;
+        min-height: 500px;
+    }
+    
+    .auth-header {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        padding: 40px 30px;
+        text-align: center;
+        position: relative;
+    }
+    
+    .auth-header h1 {
+        font-size: 32px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+    }
+    
+    .tagline {
+        font-size: 16px;
+        opacity: 0.9;
+        margin-bottom: 20px;
+    }
+    
+    .badges {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 15px;
+    }
+    
+    .badge {
+        background: rgba(255,255,255,0.2);
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+    
+    .auth-tabs {
+        display: flex;
+        border-bottom: 1px solid #eaeaea;
+    }
+    
+    .auth-tab {
+        flex: 1;
+        padding: 18px;
+        text-align: center;
+        background: var(--light);
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+        border-bottom: 3px solid transparent;
+    }
+    
+    .auth-tab.active {
+        background: white;
+        border-bottom-color: var(--primary);
+        color: var(--primary);
+    }
+    
+    .auth-form {
+        padding: 30px;
+        display: none;
+    }
+    
+    .auth-form.active {
+        display: block;
+        animation: fadeIn 0.3s ease;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .form-input {
+        width: 100%;
+        padding: 14px;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border 0.3s;
+    }
+    
+    .form-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+    }
+    
+    .btn-auth {
+        width: 100%;
+        padding: 15px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+    
+    .btn-auth:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+    }
+    
+    .skills-select {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+    }
+    
+    .skill-tag {
+        background: var(--light);
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: 2px solid transparent;
+    }
+    
+    .skill-tag:hover {
+        border-color: var(--primary);
+    }
+    
+    .skill-tag.selected {
+        background: var(--primary);
+        color: white;
+    }
+    
+    .form-footer {
+        text-align: center;
+        margin-top: 20px;
+        color: #666;
+        font-size: 14px;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-header">
+        <h1><i class="fas fa-exchange-alt"></i> SkillSwap</h1>
+        <p class="tagline">Exchange skills with your local community</p>
+        <div class="badges">
+            <span class="badge">Local Community</span>
+            <span class="badge">Skill Exchange</span>
+            <span class="badge">Safe & Verified</span>
+        </div>
+    </div>
+    
+    <div class="auth-tabs">
+        <div class="auth-tab active" data-tab="login">Sign In</div>
+        <div class="auth-tab" data-tab="register">Register</div>
+    </div>
+    
+    <!-- Login Form -->
+    <div class="auth-form active" id="login-form">
+        <form id="loginForm">
+            <div class="form-group">
+                <label class="form-label" for="login-email">Email Address</label>
+                <input type="email" id="login-email" class="form-input" placeholder="you@example.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="login-password">Password</label>
+                <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
+            </div>
+            
+            <button type="submit" class="btn-auth">
+                <i class="fas fa-sign-in-alt"></i> Sign In to SkillSwap
+            </button>
+        </form>
+        
+        <div class="form-footer">
+            <p>By signing in, you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a></p>
+        </div>
+    </div>
+    
+    <!-- Register Form -->
+    <div class="auth-form" id="register-form">
+        <form id="registerForm">
+            <div class="form-group">
+                <label class="form-label" for="reg-username">Full Name</label>
+                <input type="text" id="reg-username" class="form-input" placeholder="John Doe" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="reg-email">Email Address</label>
+                <input type="email" id="reg-email" class="form-input" placeholder="you@example.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="reg-password">Password</label>
+                <input type="password" id="reg-password" class="form-input" placeholder="••••••••" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="reg-location">Your Location (Optional)</label>
+                <input type="text" id="reg-location" class="form-input" placeholder="City, Country">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Your Skills (Select up to 5)</label>
+                <div class="skills-select">
+                    <span class="skill-tag">Cooking</span>
+                    <span class="skill-tag">Programming</span>
+                    <span class="skill-tag">Maths</span>
+                    <span class="skill-tag">Teaching</span>
+                    <span class="skill-tag">Repair</span>
+                    <span class="skill-tag">Design</span>
+                    <span class="skill-tag">Music</span>
+                    <span class="skill-tag">Fitness</span>
+                    <span class="skill-tag">Language</span>
+                    <span class="skill-tag">Art</span>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-auth">
+                <i class="fas fa-user-plus"></i> Create SkillSwap Account
+            </button>
+        </form>
+        
+        <div class="form-footer">
+            <p>By joining, you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Tab switching
+    document.querySelectorAll('.auth-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            // Update tabs
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            
+            // Update forms
+            const tabId = tab.getAttribute('data-tab');
+            document.querySelectorAll('.auth-form').forEach(form => form.classList.remove('active'));
+            document.getElementById(`${tabId}-form`).classList.add('active');
+        });
+    });
+    
+    // Skill tag selection
+    document.querySelectorAll('.skill-tag').forEach(tag => {
+        tag.addEventListener('click', () => {
+            if (tag.classList.contains('selected')) {
+                tag.classList.remove('selected');
+            } else {
+                // Limit to 5 selections
+                const selected = document.querySelectorAll('.skill-tag.selected').length;
+                if (selected < 5) {
+                    tag.classList.add('selected');
+                } else {
+                    alert('Maximum 5 skills selected');
+                }
+            }
+        });
+    });
+    
+    // Login form submission
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value;
+        const password = document.getElementById('login-password').value;
+        
+        try {
+            const response = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            
+            if (response.ok) {
+                window.location.href = '/dashboard';
+            } else {
+                const error = await response.json();
+                alert(error.error || 'Login failed');
+            }
+        } catch (error) {
+            alert('Network error. Please try again.');
+        }
+    });
+    
+    // Register form submission
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('reg-username').value;
+        const email = document.getElementById('reg-email').value;
+        const password = document.getElementById('reg-password').value;
+        const location = document.getElementById('reg-location').value;
+        
+        // Get selected skills
+        const selectedSkills = Array.from(document.querySelectorAll('.skill-tag.selected'))
+            .map(tag => tag.textContent);
+        
+        try {
+            const response = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    username, 
+                    email, 
+                    password, 
+                    location,
+                    skills: selectedSkills 
+                })
+            });
+            
+            if (response.ok) {
+                window.location.href = '/dashboard';
+            } else {
+                const error = await response.json();
+                alert(error.error || 'Registration failed');
+            }
+        } catch (error) {
+            alert('Network error. Please try again.');
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,680 @@
+{% extends "layout.html" %}
+
+{% block title %}SkillSwap Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+        <div class="logo">
+            <i class="fas fa-exchange-alt"></i>
+            <span>SkillSwap</span>
+        </div>
+        
+        <div class="user-menu">
+            <div class="user-info">
+                <div class="user-avatar" id="user-avatar">U</div>
+                <div class="user-details">
+                    <div class="user-name" id="username">Loading...</div>
+                    <div class="user-credits">
+                        <i class="fas fa-coins"></i>
+                        <span id="user-credits">10</span> credits
+                    </div>
+                </div>
+            </div>
+            <button class="btn-logout" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="welcome-card">
+                <div class="avatar-large" id="large-avatar">U</div>
+                <h3 id="user-fullname">User</h3>
+                <p id="user-location">Set your location</p>
+                
+                <div class="user-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="user-helps">0</div>
+                        <div class="stat-label">Helps Given</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value rating" id="user-rating">5.0</div>
+                        <div class="stat-label">Rating</div>
+                    </div>
+                </div>
+                
+                <div class="user-skills">
+                    <h4><i class="fas fa-tools"></i> Your Skills</h4>
+                    <div class="skills-list" id="skills-list">
+                        <!-- Skills will be loaded here -->
+                        <div class="loading">Loading...</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Community Stats -->
+            <div class="community-stats">
+                <h4><i class="fas fa-chart-bar"></i> Community Stats</h4>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-members">0</div>
+                        <div class="stat-label">Total Members</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="skill-exchanges">0</div>
+                        <div class="stat-label">Skill Exchanges</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="active-today">0</div>
+                        <div class="stat-label">Active Today</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Online Users -->
+            <div class="online-section">
+                <h4><i class="fas fa-wifi"></i> Online Now 
+                    <span class="online-count" id="online-count">1</span>
+                </h4>
+                <div id="online-users">
+                    <div class="online-user">
+                        <div class="online-indicator"></div>
+                        <div class="user-name" id="current-user">You</div>
+                        <div class="user-status">Online</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Area -->
+        <main class="content-area">
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="action-card" onclick="openCreateRequest()">
+                    <i class="fas fa-handshake"></i>
+                    <h4>Ask for Help</h4>
+                    <p>Request help from community</p>
+                </div>
+                
+                <div class="action-card" onclick="loadRequests()">
+                    <i class="fas fa-list"></i>
+                    <h4>View Requests</h4>
+                    <p>See all help requests</p>
+                </div>
+                
+                <div class="action-card" onclick="browseCommunity()">
+                    <i class="fas fa-users"></i>
+                    <h4>Browse Community</h4>
+                    <p>Find skilled neighbors</p>
+                </div>
+            </div>
+            
+            <!-- Recent Requests -->
+            <section class="requests-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-clock"></i> Recent Help Requests</h3>
+                    <button class="btn btn-secondary" onclick="loadRequests()">
+                        <i class="fas fa-sync"></i> Refresh
+                    </button>
+                </div>
+                
+                <div class="requests-list" id="requests-container">
+                    <!-- Requests will be loaded here -->
+                    <div class="loading-spinner" id="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading requests...</p>
+                    </div>
+                </div>
+                
+                <div class="empty-state" id="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <h4>No requests yet</h4>
+                    <p>Be the first to ask for help!</p>
+                    <button class="btn btn-primary" onclick="openCreateRequest()">
+                        <i class="fas fa-plus"></i> Create Request
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<!-- Create Request Modal -->
+<div class="modal" id="create-request-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-plus-circle"></i> Create Help Request</h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        
+        <form id="create-request-form">
+            <div class="form-row">
+                <label for="request-title">Request Title</label>
+                <input type="text" id="request-title" placeholder="e.g., Need help with maths homework" required>
+            </div>
+            
+            <div class="form-row">
+                <label for="request-category">Category</label>
+                <select id="request-category" required>
+                    <option value="">Select a category</option>
+                    <option value="Teach">Teach</option>
+                    <option value="Programming">Programming</option>
+                    <option value="Repair">Repair</option>
+                    <option value="Cooking">Cooking</option>
+                    <option value="Design">Design</option>
+                    <option value="Music">Music</option>
+                    <option value="Fitness">Fitness</option>
+                    <option value="Language">Language</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            
+            <div class="form-row">
+                <label for="request-description">Description</label>
+                <textarea id="request-description" placeholder="Describe what help you need..." required></textarea>
+            </div>
+            
+            <div class="credits-info">
+                <i class="fas fa-coins"></i>
+                <span>
+                    This request costs <strong>1 credit</strong>. You have <span id="modal-credits">10</span> credits.
+                </span>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-paper-plane"></i> Create Request
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Offer Help Modal -->
+<div class="modal" id="offer-help-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-handshake"></i> Offer Help</h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        
+        <div class="form-row">
+            <div id="offer-request-details" class="request-preview">
+                <div class="loading">Loading request details...</div>
+            </div>
+        </div>
+        
+        <form id="offer-help-form">
+            <div class="form-row">
+                <label for="offer-message">Your Message (Optional)</label>
+                <textarea id="offer-message" placeholder="Tell them how you can help..."></textarea>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-handshake"></i> Offer Help
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal" id="success-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-check-circle success-icon"></i> Success!</h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p id="success-message">Operation completed successfully!</p>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-primary" onclick="closeModal()">OK</button>
+        </div>
+    </div>
+</div>
+
+<!-- Error Modal -->
+<div class="modal" id="error-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-exclamation-circle error-icon"></i> Error</h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p id="error-message">Something went wrong. Please try again.</p>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-primary" onclick="closeModal()">OK</button>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    // Global variables
+    let currentUser = null;
+    let socket = null;
+    let currentRequestId = null;
+    
+    // Initialize when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        loadUserData();
+        loadRequests();
+        loadStats();
+        initSocketIO();
+        setupEventListeners();
+    });
+    
+    async function loadUserData() {
+        try {
+            const response = await fetch('/api/user');
+            if (response.ok) {
+                const data = await response.json();
+                currentUser = data.user;
+                updateUserUI();
+            } else {
+                window.location.href = '/';
+            }
+        } catch (error) {
+            console.error('Error loading user:', error);
+            showError('Failed to load user data');
+        }
+    }
+    
+    function updateUserUI() {
+        if (!currentUser) return;
+        
+        // Update user info
+        document.getElementById('username').textContent = currentUser.username;
+        document.getElementById('user-fullname').textContent = currentUser.username;
+        document.getElementById('user-credits').textContent = currentUser.credits;
+        document.getElementById('modal-credits').textContent = currentUser.credits;
+        document.getElementById('user-helps').textContent = currentUser.helps_given;
+        document.getElementById('user-rating').textContent = currentUser.rating;
+        document.getElementById('current-user').textContent = currentUser.username;
+        
+        // Update avatar initials
+        const initials = currentUser.username.charAt(0).toUpperCase();
+        document.getElementById('user-avatar').textContent = initials;
+        document.getElementById('large-avatar').textContent = initials;
+        
+        // Update location
+        if (currentUser.location) {
+            document.getElementById('user-location').textContent = currentUser.location;
+        }
+        
+        // Update skills
+        const skillsList = document.getElementById('skills-list');
+        skillsList.innerHTML = '';
+        if (currentUser.skills && currentUser.skills.length > 0) {
+            currentUser.skills.forEach(skill => {
+                const tag = document.createElement('span');
+                tag.className = 'skill-tag';
+                tag.textContent = skill;
+                skillsList.appendChild(tag);
+            });
+        } else {
+            skillsList.innerHTML = '<p class="no-skills">No skills added yet</p>';
+        }
+    }
+    
+    async function loadRequests() {
+        try {
+            const response = await fetch('/api/requests');
+            const container = document.getElementById('requests-container');
+            const emptyState = document.getElementById('empty-state');
+            const loadingSpinner = document.getElementById('loading-spinner');
+            
+            if (response.ok) {
+                const data = await response.json();
+                
+                if (loadingSpinner) loadingSpinner.style.display = 'none';
+                
+                if (data.requests.length === 0) {
+                    container.style.display = 'none';
+                    emptyState.style.display = 'block';
+                } else {
+                    container.style.display = 'block';
+                    emptyState.style.display = 'none';
+                    container.innerHTML = '';
+                    
+                    // Add requests
+                    data.requests.forEach(request => {
+                        const isCreator = request.is_creator;
+                        const alreadyOffered = request.already_offered;
+                        const canOfferHelp = !isCreator && !alreadyOffered;
+                        
+                        const requestElement = document.createElement('div');
+                        requestElement.className = 'request-card';
+                        
+                        const statusClass = request.status === 'offer_received' ? 'status-offer_received' : 
+                                          request.status === 'completed' ? 'status-completed' : 'status-open';
+                        
+                        requestElement.innerHTML = `
+                            <div class="request-header">
+                                <div class="request-title">${escapeHtml(request.title)}</div>
+                                <div class="request-category">${escapeHtml(request.category)}</div>
+                            </div>
+                            <div class="request-description">${escapeHtml(request.description)}</div>
+                            <div class="request-meta">
+                                <span><i class="fas fa-user"></i> ${escapeHtml(request.created_by)}</span>
+                                <span><i class="fas fa-clock"></i> ${formatDate(request.created_at)}</span>
+                                <span class="status-badge ${statusClass}">${request.status}</span>
+                            </div>
+                            <div class="request-actions">
+                                ${canOfferHelp ? `
+                                    <button class="btn btn-primary" onclick="openOfferHelp('${request.id}')">
+                                        <i class="fas fa-handshake"></i> Offer Help
+                                    </button>
+                                ` : isCreator ? `
+                                    <button class="btn btn-disabled" disabled>
+                                        <i class="fas fa-user"></i> Your Request
+                                    </button>
+                                ` : alreadyOffered ? `
+                                    <button class="btn btn-success" disabled>
+                                        <i class="fas fa-check"></i> Help Offered
+                                    </button>
+                                ` : ''}
+                                <button class="btn btn-secondary" onclick="viewRequestDetails('${request.id}')">
+                                    <i class="fas fa-info-circle"></i> Details
+                                </button>
+                            </div>
+                        `;
+                        container.appendChild(requestElement);
+                    });
+                }
+            }
+        } catch (error) {
+            console.error('Error loading requests:', error);
+            showError('Failed to load requests');
+        }
+    }
+    
+    async function loadStats() {
+        try {
+            const response = await fetch('/api/stats');
+            if (response.ok) {
+                const stats = await response.json();
+                document.getElementById('total-members').textContent = stats.total_members;
+                document.getElementById('skill-exchanges').textContent = stats.skill_exchanges;
+                document.getElementById('active-today').textContent = stats.active_today;
+            }
+        } catch (error) {
+            console.error('Error loading stats:', error);
+        }
+    }
+    
+    function initSocketIO() {
+        socket = io();
+        
+        socket.on('connect', () => {
+            console.log('Connected to SkillSwap server');
+            updateConnectionStatus(true);
+            showNotification('Connected to community', 'success');
+        });
+        
+        socket.on('new_request', (request) => {
+            loadRequests();
+            showNotification(`New request: ${request.title}`, 'info');
+        });
+        
+        socket.on('offer_made', (data) => {
+            showNotification(`Help offered for: ${data.request_title}`, 'info');
+            loadRequests();
+        });
+        
+        socket.on('disconnect', () => {
+            updateConnectionStatus(false);
+            showNotification('Disconnected from server', 'error');
+        });
+    }
+    
+    function updateConnectionStatus(connected) {
+        const statusEl = document.getElementById('connection-status');
+        const iconEl = document.getElementById('connection-icon');
+        
+        if (connected) {
+            statusEl.textContent = 'Connected';
+            iconEl.className = 'fas fa-wifi connected';
+        } else {
+            statusEl.textContent = 'Disconnected';
+            iconEl.className = 'fas fa-wifi-slash disconnected';
+        }
+    }
+    
+    // Modal Functions
+    function openCreateRequest() {
+        document.getElementById('create-request-modal').classList.add('active');
+    }
+    
+    function openOfferHelp(requestId) {
+        currentRequestId = requestId;
+        
+        // Load request details
+        fetch('/api/requests')
+            .then(res => res.json())
+            .then(data => {
+                const request = data.requests.find(r => r.id === requestId);
+                const detailsEl = document.getElementById('offer-request-details');
+                
+                if (request && detailsEl) {
+                    detailsEl.innerHTML = `
+                        <h4>${escapeHtml(request.title)}</h4>
+                        <p>${escapeHtml(request.description)}</p>
+                        <div class="meta">
+                            <span><i class="fas fa-user"></i> ${escapeHtml(request.created_by)}</span>
+                            <span><i class="fas fa-tag"></i> ${escapeHtml(request.category)}</span>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('Error loading request details:', error);
+                showError('Failed to load request details');
+            });
+        
+        document.getElementById('offer-help-modal').classList.add('active');
+    }
+    
+    async function submitOfferHelp() {
+        if (!currentRequestId) return;
+        
+        const message = document.getElementById('offer-message').value;
+        
+        try {
+            const response = await fetch(`/api/requests/${currentRequestId}/offer`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message })
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                closeModal();
+                showSuccess('Help offered successfully!');
+                loadRequests();
+                loadUserData(); // Refresh user stats
+            } else {
+                const error = await response.json();
+                showError(error.error || 'Failed to offer help');
+            }
+        } catch (error) {
+            showError('Network error. Please try again.');
+        }
+    }
+    
+    async function createRequest() {
+        const title = document.getElementById('request-title').value.trim();
+        const description = document.getElementById('request-description').value.trim();
+        const category = document.getElementById('request-category').value;
+        
+        if (!title || !description || !category) {
+            showError('Please fill in all fields');
+            return;
+        }
+        
+        try {
+            const response = await fetch('/api/requests', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, description, category })
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                closeModal();
+                showSuccess('Request created successfully!');
+                
+                // Clear form
+                document.getElementById('request-title').value = '';
+                document.getElementById('request-description').value = '';
+                document.getElementById('request-category').value = '';
+                
+                // Refresh data
+                loadRequests();
+                loadStats();
+                loadUserData();
+            } else {
+                const error = await response.json();
+                showError(error.error || 'Failed to create request');
+            }
+        } catch (error) {
+            showError('Network error. Please try again.');
+        }
+    }
+    
+    function closeModal() {
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.classList.remove('active');
+        });
+        currentRequestId = null;
+    }
+    
+    function browseCommunity() {
+        showNotification('Community browsing feature coming soon!', 'info');
+    }
+    
+    function viewRequestDetails(requestId) {
+        showNotification('Request details feature coming soon!', 'info');
+    }
+    
+    async function logout() {
+        try {
+            await fetch('/api/logout');
+            window.location.href = '/';
+        } catch (error) {
+            console.error('Logout error:', error);
+            showError('Logout failed');
+        }
+    }
+    
+    // Utility Functions
+    function showNotification(message, type = 'info') {
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+            <span>${escapeHtml(message)}</span>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        // Remove after 5 seconds
+        setTimeout(() => {
+            notification.style.animation = 'slideOutRight 0.3s ease';
+            setTimeout(() => notification.remove(), 300);
+        }, 5000);
+    }
+    
+    function showSuccess(message) {
+        document.getElementById('success-message').textContent = message;
+        document.getElementById('success-modal').classList.add('active');
+    }
+    
+    function showError(message) {
+        document.getElementById('error-message').textContent = message;
+        document.getElementById('error-modal').classList.add('active');
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function formatDate(dateString) {
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffMs = now - date;
+        const diffMins = Math.floor(diffMs / 60000);
+        const diffHours = Math.floor(diffMs / 3600000);
+        const diffDays = Math.floor(diffMs / 86400000);
+        
+        if (diffMins < 1) return 'Just now';
+        if (diffMins < 60) return `${diffMins}m ago`;
+        if (diffHours < 24) return `${diffHours}h ago`;
+        if (diffDays < 7) return `${diffDays}d ago`;
+        
+        return date.toLocaleDateString();
+    }
+    
+    function setupEventListeners() {
+        // Form submissions
+        document.getElementById('create-request-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            createRequest();
+        });
+        
+        document.getElementById('offer-help-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            submitOfferHelp();
+        });
+        
+        // Close modals when clicking outside
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+        });
+        
+        // Close modals with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+        
+        // Auto refresh every 30 seconds
+        setInterval(() => {
+            loadStats();
+            loadRequests();
+        }, 30000);
+    }
+    
+    // Make functions available globally
+    window.openCreateRequest = openCreateRequest;
+    window.openOfferHelp = openOfferHelp;
+    window.closeModal = closeModal;
+    window.loadRequests = loadRequests;
+    window.browseCommunity = browseCommunity;
+    window.viewRequestDetails = viewRequestDetails;
+    window.logout = logout;
+</script>
+{% endblock %}
+{% endblock %}
